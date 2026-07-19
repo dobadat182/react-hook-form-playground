@@ -2,7 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom"
 
 import { AppSidebar } from "@/components/app-sidebar"
 import { ForgotPasswordForm } from "@/components/pages/forgot-password"
-import { LoginForm } from "@/components/pages/login-form"
+import { LoginForm } from "@/components/pages/login"
 import { RegisterForm } from "@/components/pages/register"
 
 function App() {

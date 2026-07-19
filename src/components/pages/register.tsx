@@ -1,17 +1,4 @@
-import { Link } from "react-router-dom"
-import { toast } from "sonner"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import * as z from "zod"
-
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import {
   Field,
   FieldGroup,
@@ -19,17 +6,24 @@ import {
   FieldSet,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { FieldMessage } from "@/components/field-message"
 
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import * as z from "zod"
+import { Eye, EyeClosed } from "lucide-react"
+import { useState } from "react"
+import { toast } from "sonner"
+
 const schema = z.object({
-  username: z
-    .string()
-    .trim()
-    .min(3, { message: "Username tối thiểu 3 ký tự" })
-    .max(16, { message: "Username tối đa 16 ký tự" })
-    .regex(/^[a-zA-Z0-9_]+$/, {
-      message: "Chỉ dùng chữ, số và gạch dưới",
-    }),
+  name: z.string().trim().min(3, { message: "Name is required" }),
   email: z
     .string()
     .trim()
@@ -39,42 +33,54 @@ const schema = z.object({
     .string()
     .min(1, { message: "Bắt buộc nhập mật khẩu" })
     .min(6, { message: "Mật khẩu tối thiểu 6 ký tự" }),
-})
+  confirmPassword: z
+    .string()
+    .min(1, { message: "Bắt buộc xác nhận mật khẩu" }),
+  phone: z
+    .string()
+    .regex(
+      /^(03|05|07|08|09)\d{8}$/,
+      "Số điện thoại không hợp lệ"
+    ),
+}).superRefine((data, ctx) => {
+  if (data.password !== data.confirmPassword) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["confirmPassword"],
+      message: "Password không khớp",
+    });
+  }
+});
 
 type FormData = z.infer<typeof schema>
 
 export function RegisterForm() {
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+
   const {
     register,
     formState: { errors, isSubmitting },
     handleSubmit,
-    reset,
   } = useForm<FormData>({
     resolver: zodResolver(schema),
     mode: "onSubmit",
-    defaultValues: {
-      username: "",
-      email: "",
-      password: "",
-    },
   })
 
   const onSubmit = (data: FormData) => {
     console.log(data)
-    toast("Account created")
+    toast.success("Submit Successful")
   }
+
 
   return (
     <Card className="w-full max-w-lg rounded-3xl border border-border bg-card p-2 shadow-none">
       <CardHeader className="gap-3 px-6 pt-6 pb-2">
-        <p className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
-          Create account
-        </p>
         <CardTitle className="font-heading text-3xl font-semibold tracking-[-0.035em] text-balance">
-          Join Formlab
+          Register
         </CardTitle>
         <CardDescription className="max-w-sm text-sm leading-relaxed text-pretty">
-          Pick a username and secure it with email + password.
+          Use email and password to continue. Validation runs through Zod + RHF.
         </CardDescription>
       </CardHeader>
 
@@ -83,83 +89,128 @@ export function RegisterForm() {
           <FieldGroup className="gap-7">
             <FieldSet>
               <FieldGroup className="gap-8">
-                <Field data-invalid={!!errors.username || undefined} className="gap-2">
-                  <FieldLabel htmlFor="username" className="text-sm">
-                    Username
+                {/* Name */}
+                <Field data-invalid={!!errors.name || undefined} className="gap-2">
+                  <FieldLabel htmlFor="name" className="text-sm">
+                    Name
                   </FieldLabel>
                   <div className="relative">
                     <Input
-                      id="username"
-                      placeholder="studio_hand"
-                      autoComplete="username"
-                      aria-invalid={!!errors.username}
-                      {...register("username")}
+                      id="name"
+                      type="text"
+                      placeholder="Your name..."
+                      {...register('name')}
                     />
-                    <FieldMessage message={errors.username?.message} />
+                    <FieldMessage message={errors.name?.message} />
                   </div>
                 </Field>
 
                 <Field data-invalid={!!errors.email || undefined} className="gap-2">
-                  <FieldLabel htmlFor="register-email" className="text-sm">
+                  <FieldLabel htmlFor="email" className="text-sm">
                     Email
                   </FieldLabel>
                   <div className="relative">
                     <Input
-                      id="register-email"
-                      type="email"
-                      placeholder="you@studio.dev"
-                      aria-invalid={!!errors.email}
-                      {...register("email")}
+                      id="email"
+                      type="text"
+                      placeholder="Your email..."
+                      {...register('email')}
                     />
                     <FieldMessage message={errors.email?.message} />
                   </div>
                 </Field>
 
-                <Field data-invalid={!!errors.password || undefined} className="gap-2">
-                  <FieldLabel htmlFor="register-password" className="text-sm">
-                    Password
+                <Field data-invalid={!!errors.phone || undefined} className="gap-2">
+                  <FieldLabel htmlFor="phone" className="text-sm">
+                    Phone
                   </FieldLabel>
                   <div className="relative">
                     <Input
-                      id="register-password"
-                      type="password"
+                      id="phone"
+                      type="text"
+                      placeholder="Phone number"
+                      {...register('phone')}
+                    />
+                    <FieldMessage message={errors.phone?.message} />
+                  </div>
+                </Field>
+
+                <Field data-invalid={!!errors.password || undefined} className="gap-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <FieldLabel htmlFor="password">
+                      Password
+                    </FieldLabel>
+                  </div>
+                  <div className="relative">
+                    <Input
+                      id="password"
+                      type={showPassword ? "text" : "password"}
                       placeholder="At least 6 characters"
+                      className="pr-11"
                       aria-invalid={!!errors.password}
                       {...register("password")}
                     />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      className="absolute top-1/2 right-1.5 z-20 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                    >
+                      {showPassword ? (
+                        <Eye className="size-5" />
+                      ) : (
+                        <EyeClosed className="size-5" />
+                      )}
+                    </Button>
                     <FieldMessage message={errors.password?.message} />
                   </div>
                 </Field>
+
+                <Field data-invalid={!!errors.confirmPassword || undefined} className="gap-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <FieldLabel htmlFor="forgotPassword">
+                      Confirm Password
+                    </FieldLabel>
+                  </div>
+                  <div className="relative">
+                    <Input
+                      id="forgotPassword"
+                      type={showConfirmPassword ? "text" : "password"}
+                      placeholder="At least 6 characters"
+                      className="pr-11"
+                      aria-invalid={!!errors.confirmPassword}
+                      {...register("confirmPassword")}
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      className="absolute top-1/2 right-1.5 z-20 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      onClick={() => setShowConfirmPassword((prev) => !prev)}
+                      aria-label={showConfirmPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                    >
+                      {showConfirmPassword ? (
+                        <Eye className="size-5" />
+                      ) : (
+                        <EyeClosed className="size-5" />
+                      )}
+                    </Button>
+                    <FieldMessage message={errors.confirmPassword?.message} />
+                  </div>
+                </Field>
+
               </FieldGroup>
             </FieldSet>
 
-            <div className="flex gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                className="h-11 flex-1 rounded-xl text-sm"
-                onClick={() => reset()}
-              >
-                Reset
-              </Button>
-              <Button
-                type="submit"
-                className="h-11 flex-1 rounded-xl text-sm active:scale-[0.98]"
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? "Creating..." : "Create account"}
-              </Button>
-            </div>
-
-            <p className="text-center text-sm text-muted-foreground">
-              Already have an account?{" "}
-              <Link
-                to="/login"
-                className="font-medium text-foreground underline-offset-4 hover:underline"
-              >
-                Sign in
-              </Link>
-            </p>
+            <Button
+              className="h-11 w-full rounded-xl  active:scale-[0.98]"
+              type="submit"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Signing in..." : "Continue"}
+            </Button>
           </FieldGroup>
         </form>
       </CardContent>

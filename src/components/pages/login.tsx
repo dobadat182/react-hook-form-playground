@@ -1,5 +1,4 @@
 import { toast } from "sonner"
-import { Eye, EyeSlash } from "@phosphor-icons/react"
 import { Button } from "@/components/ui/button"
 import {
   Field,
@@ -22,6 +21,8 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import { useState } from "react"
 import { Link } from "react-router-dom"
+import type { FieldErrors } from "react-hook-form"
+import { Eye, EyeClosed } from "lucide-react"
 
 const schema = z
   .object({
@@ -66,30 +67,31 @@ export function LoginForm() {
 
   const onSubmit = (data: FormData) => {
     console.log(data)
-    toast("Submit successful")
+    toast.success("Submit successful")
+  }
+
+  const onInvalid = (_errors: FieldErrors<FormData>) => {
+    toast.error("Form có lỗi, vui lòng kiểm tra lại")
   }
 
   return (
     <Card className="w-full max-w-lg rounded-3xl border border-border bg-card p-2 shadow-none">
       <CardHeader className="gap-3 px-6 pt-6 pb-2">
-        <p className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
-          Sign in
-        </p>
         <CardTitle className="font-heading text-3xl font-semibold tracking-[-0.035em] text-balance">
-          Welcome back
+          Sign in
         </CardTitle>
-        <CardDescription className="max-w-sm text-sm leading-relaxed text-pretty">
+        <CardDescription className="max-w-sm  leading-relaxed text-pretty">
           Use email and password to continue. Validation runs through Zod + RHF.
         </CardDescription>
       </CardHeader>
 
       <CardContent className="px-6 pt-4 pb-6">
-        <form onSubmit={handleSubmit(onSubmit)}>
+        <form onSubmit={handleSubmit(onSubmit, onInvalid)}>
           <FieldGroup className="gap-7">
             <FieldSet>
               <FieldGroup className="gap-8">
                 <Field data-invalid={!!errors.email || undefined} className="gap-2">
-                  <FieldLabel htmlFor="email" className="text-sm">
+                  <FieldLabel htmlFor="email">
                     Email
                   </FieldLabel>
                   <div className="relative">
@@ -106,12 +108,12 @@ export function LoginForm() {
 
                 <Field data-invalid={!!errors.password || undefined} className="gap-2">
                   <div className="flex items-center justify-between gap-3">
-                    <FieldLabel htmlFor="password" className="text-sm">
+                    <FieldLabel htmlFor="password">
                       Password
                     </FieldLabel>
                     <Link
                       to="/forgot-password"
-                      className="text-sm font-medium text-foreground underline-offset-4 hover:underline"
+                      className="font-medium text-foreground underline-offset-4 hover:underline"
                     >
                       Forgot password?
                     </Link>
@@ -134,9 +136,9 @@ export function LoginForm() {
                       aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
                     >
                       {showPassword ? (
-                        <EyeSlash weight="bold" className="size-5" />
+                        <Eye className="size-5" />
                       ) : (
-                        <Eye weight="bold" className="size-5" />
+                        <EyeClosed className="size-5" />
                       )}
                     </Button>
                     <FieldMessage message={errors.password?.message} />
@@ -147,7 +149,7 @@ export function LoginForm() {
                   data-invalid={!!errors.confirmPassword || undefined}
                   className="gap-2"
                 >
-                  <FieldLabel htmlFor="confirm-password" className="text-sm">
+                  <FieldLabel htmlFor="confirm-password">
                     Confirm password
                   </FieldLabel>
                   <div className="relative">
@@ -172,9 +174,9 @@ export function LoginForm() {
                       }
                     >
                       {showConfirmPassword ? (
-                        <EyeSlash weight="bold" className="size-5" />
+                        <Eye className="size-5" />
                       ) : (
-                        <Eye weight="bold" className="size-5" />
+                        <EyeClosed className="size-5" />
                       )}
                     </Button>
                     <FieldMessage message={errors.confirmPassword?.message} />
@@ -184,14 +186,14 @@ export function LoginForm() {
             </FieldSet>
 
             <Button
-              className="h-11 w-full rounded-xl text-sm active:scale-[0.98]"
+              className="h-11 w-full rounded-xl  active:scale-[0.98]"
               type="submit"
               disabled={isSubmitting}
             >
               {isSubmitting ? "Signing in..." : "Continue"}
             </Button>
 
-            <p className="text-center text-sm text-muted-foreground">
+            <p className="text-center text-muted-foreground">
               No account yet?{" "}
               <Link
                 to="/register"
